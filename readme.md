@@ -165,8 +165,10 @@ The idempotency key currently comes as a field in the request body. A header (`I
 - H2 (in-memory) for the tests
 - JUnit 5
 
-## Next
+## What's next (and why it's not here)
 
-- PostgreSQL + Testcontainers, to test on the real database.
-- The full idempotency table (`IN_PROGRESS` / `COMPLETED`, TTL, recovery).
-- Move the key derivation to an edge filter if this ever becomes a gateway concern.
+This POC stops at the core mechanism. The rest belongs to the next iteration, not to this repository:
+
+- **PostgreSQL + Testcontainers** — H2 hides some lock and isolation behavior; the real database test is the next step.
+- **Full idempotency table (`IN_PROGRESS` / `COMPLETED`, TTL, crash recovery)** — needed when there's a slow external provider and a stored response. Here the operation is local and fast, so the unique key + replay is enough to show the idea.
+- **Key derivation at the edge** — only worth it if this becomes a gateway concern.
