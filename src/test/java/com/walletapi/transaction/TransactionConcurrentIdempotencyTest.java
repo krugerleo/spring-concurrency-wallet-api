@@ -85,38 +85,38 @@ class TransactionConcurrentIdempotencyTest {
             }
         }
 
-        System.out.println("Sucessos: " + successes.size());
-        System.out.println("Falhas: " + failures.size());
+        System.out.println("Successes: " + successes.size());
+        System.out.println("Failures: " + failures.size());
         failures.stream()
                 .limit(5)
                 .forEach(f -> System.out.println(" - " + f));
 
         assertAll(
                 () -> assertEquals(0, failures.size(),
-                        () -> "Falhas inesperadas:\n" + failures.stream()
+                        () -> "Unexpected failures:\n" + failures.stream()
                                 .limit(5)
                                 .map(Throwable::toString)
                                 .collect(Collectors.joining("\n"))),
 
                 () -> assertEquals(THREADS, successes.size(),
-                        "Todas as requisições deveriam devolver uma resposta"),
+                        "All requests should return a response"),
 
                 () -> assertEquals(1L, transactionRepository.count(),
-                        "Deve existir apenas uma transferência no banco"),
+                        "There should be only one transfer in the database"),
 
                 () -> assertEquals(1L, successes.stream()
                                 .map(Transaction::getId)
                                 .distinct()
                                 .count(),
-                        "Todas as respostas deveriam apontar para a mesma transação")
+                        "All responses should refer to the same transaction")
         );
 
         Wallet sourceAfter = walletRepository.findById(sourceId).orElseThrow();
         Wallet destinationAfter = walletRepository.findById(destinationId).orElseThrow();
 
         assertEquals(0, new BigDecimal("990.00").compareTo(sourceAfter.getBalance()),
-                "A origem deveria ser debitada uma única vez");
+                "The source should be debited only once");
         assertEquals(0, new BigDecimal("1010.00").compareTo(destinationAfter.getBalance()),
-                "O destino deveria ser creditado uma única vez");
+                "The destination should be credited only once");
     }
 }

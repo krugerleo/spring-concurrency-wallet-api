@@ -54,18 +54,18 @@ class TransactionIdempotencyTest {
         // 1ª Chamada: Processa normalmente
         Transaction firstTransaction = transactionService.transfer(request);
 
-        // 2ª Chamada: Reenviada com a MESMA chave (replay/retry)
+        // Second call: retried with the SAME key (replay/retry)
         Transaction secondTransaction = transactionService.transfer(request);
 
-        // Validações de Idempotência
+        // Idempotency assertions
         assertNotNull(firstTransaction.getId());
         assertNotNull(secondTransaction.getId());
-        assertEquals(firstTransaction.getId(), secondTransaction.getId(), "Deve retornar o mesmo ID de transação");
+        assertEquals(firstTransaction.getId(), secondTransaction.getId(), "Should return the same transaction ID");
 
         Wallet sourceAfter = walletRepository.findById(sourceWalletId).orElseThrow();
         Wallet destinationAfter = walletRepository.findById(destinationWalletId).orElseThrow();
 
-        // O saldo deve ter sido alterado APENAS para 1 transferência (1000 - 10 = 990)
+        // The balance should have changed for only one transfer (1000 - 10 = 990).
         assertEquals(0, new BigDecimal("990.00").compareTo(sourceAfter.getBalance()));
         assertEquals(0, new BigDecimal("1010.00").compareTo(destinationAfter.getBalance()));
     }

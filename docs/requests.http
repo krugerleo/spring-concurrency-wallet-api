@@ -1,4 +1,4 @@
-### Realizar Transferência (Primeira execução)
+### Make a transfer (first request)
 POST http://localhost:8080/transactions
 Content-Type: application/json
 
@@ -11,7 +11,7 @@ Content-Type: application/json
 
 ###
 
-### Testar Idempotência (Reenvio com a mesma chave)
+### Test idempotency (retry with the same key)
 POST http://localhost:8080/transactions
 Content-Type: application/json
 

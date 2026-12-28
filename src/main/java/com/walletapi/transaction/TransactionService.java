@@ -26,7 +26,7 @@ public class TransactionService {
         try {
             return transactionWriter.write(request, requestHash);
         } catch (DataIntegrityViolationException e) {
-            log.warn("Idempotency key {} já foi gravada; devolvendo a transação existente",
+            log.warn("Idempotency key {} was already recorded; returning the existing transaction",
                     request.idempotencyKey());
             Transaction existing = transactionRepository.findByIdempotencyKey(request.idempotencyKey())
                     .orElseThrow(() -> e);

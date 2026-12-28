@@ -62,23 +62,23 @@ public class TransactionServiceConcurrencyTest {
                             new TransactionRequestDTO(sourceWalletId, destinationWalletId, transferAmount, uniqueKey)
                     );
                 } catch (Exception e) {
-                    System.err.println("Falha na transferência: " + e.getMessage());
+                    System.err.println("Transfer failed: " + e.getMessage());
                 } finally {
                     latch.countDown();
                 }
             });
         }
 
-        latch.await(); // Dispara o bloqueio até que todas as 10 threads terminem de executar
+        latch.await(); // Wait until all 10 threads have finished.
 
         Wallet finalSource = walletRepository.findById(sourceWalletId).orElseThrow();
         Wallet finalDestination = walletRepository.findById(destinationWalletId).orElseThrow();
 
-        System.out.println("--- RESULTADO DO TESTE DE CONCORRÊNCIA ---");
-        System.out.println("Saldo Final Origem: " + finalSource.getBalance());
-        System.out.println("Saldo Final Destino: " + finalDestination.getBalance());
+        System.out.println("--- CONCURRENCY TEST RESULTS ---");
+        System.out.println("Final source balance: " + finalSource.getBalance());
+        System.out.println("Final destination balance: " + finalDestination.getBalance());
 
-        // Esperado: 1000 - (10 * 10) = 900.00 na origem, 1000 + (10 * 10) = 1100.00 no destino
+        // Expected: 1000 - (10 * 10) = 900.00 for the source, 1000 + (10 * 10) = 1100.00 for the destination.
         assertEquals(0, new BigDecimal("900.00").compareTo(finalSource.getBalance()));
         assertEquals(0, new BigDecimal("1100.00").compareTo(finalDestination.getBalance()));
     }
